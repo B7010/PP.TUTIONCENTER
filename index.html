@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Prameena Tution Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #f5c518;
+            --ink:  #070d1a;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--ink);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background glow blobs */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before {
+            width: 500px; height: 500px;
+            background: rgba(245,197,24,0.06);
+            top: -100px; left: -100px;
+        }
+        body::after {
+            width: 400px; height: 400px;
+            background: rgba(56,189,248,0.05);
+            bottom: -80px; right: -80px;
+        }
+
+        .wrapper { position: relative; z-index: 1; text-align: center; width: 100%; max-width: 580px; }
+
+        /* Logo mark */
+        .logo-mark {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, #b45309, var(--gold));
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 28px;
+            box-shadow: 0 0 40px rgba(245,197,24,0.3);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(245,197,24,0.25); }
+            50%       { box-shadow: 0 0 55px rgba(245,197,24,0.45); }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+        }
+        h1 span { color: var(--gold); }
+
+        .subtitle {
+            font-size: 0.88rem;
+            color: #475569;
+            margin-top: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 0.04em;
+        }
+
+        /* Divider line */
+        .rule {
+            width: 48px; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 32px auto;
+            border-radius: 2px;
+        }
+
+        /* Portal cards */
+        .portals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 0;
+        }
+
+        .portal-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 28px 24px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            text-decoration: none;
+            color: #e2e8f0;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .portal-card.teacher::before { background: radial-gradient(ellipse at top left, rgba(245,197,24,0.08), transparent 70%); }
+        .portal-card.student::before { background: radial-gradient(ellipse at top left, rgba(56,189,248,0.08), transparent 70%); }
+
+        .portal-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,255,255,0.16);
+        }
+        .portal-card.teacher:hover { border-color: rgba(245,197,24,0.35); box-shadow: 0 20px 40px rgba(245,197,24,0.1); }
+        .portal-card.student:hover { border-color: rgba(56,189,248,0.35);  box-shadow: 0 20px 40px rgba(56,189,248,0.1); }
+        .portal-card:hover::before { opacity: 1; }
+
+        .portal-icon {
+            font-size: 2rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .portal-card.teacher .portal-icon { border-color: rgba(245,197,24,0.2); }
+        .portal-card.student .portal-icon { border-color: rgba(56,189,248,0.2); }
+
+        .portal-label {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .portal-desc {
+            font-size: 0.78rem;
+            color: #475569;
+            line-height: 1.5;
+            text-align: left;
+        }
+        .portal-arrow {
+            margin-top: auto;
+            font-size: 0.78rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .portal-card.teacher .portal-arrow { color: rgba(245,197,24,0.6); }
+        .portal-card.student .portal-arrow  { color: rgba(56,189,248,0.6); }
+        .portal-card:hover .portal-arrow { color: #f8fafc; }
+
+        /* Footer */
+        .footer {
+            margin-top: 36px;
+            font-size: 0.72rem;
+            color: #1e293b;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.7rem; }
+            .portals { grid-template-columns: 1fr; }
+            .portal-card { flex-direction: row; align-items: center; padding: 20px; gap: 16px; }
+            .portal-arrow { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+    <div class="logo-mark">🏫</div>
+
+    <h1>PRAMEENA<br><span>TUTION CENTER</span></h1>
+    <p class="subtitle">// Select your portal to continue securely</p>
+
+    <div class="rule"></div>
+
+    <div class="portals">
+        <a href="teacher.html" class="portal-card teacher">
+            <div class="portal-icon">👨‍🏫</div>
+            <div class="portal-label">Teacher Portal</div>
+            <div class="portal-desc">Manage students, marks, attendance and teacher accounts.</div>
+            <div class="portal-arrow">Enter Dashboard →</div>
+        </a>
+
+        <a href="student.html" class="portal-card student">
+            <div class="portal-icon">🎓</div>
+            <div class="portal-label">Student Portal</div>
+            <div class="portal-desc">View your marks, attendance, fees and personal profile.</div>
+            <div class="portal-arrow">View My Profile →</div>
+        </a>
+    </div>
+
+    <div class="footer">© Prameena Tution Center — All records secured via Firebase</div>
+</div>
+
+</body>
+</html>

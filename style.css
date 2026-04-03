@@ -1,0 +1,234 @@
+/* ═══════════════════════════════════════
+   PRAMEENA TUTION CENTER — Global Styles
+   ═══════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+    --gold:     #f5c518;
+    --gold-dim: rgba(245,197,24,0.12);
+    --emerald:  #10b981;
+    --rose:     #f43f5e;
+    --sky:      #38bdf8;
+    --ink:      #070d1a;
+    --ink2:     #0d1526;
+    --surface:  rgba(255,255,255,0.04);
+    --border:   rgba(255,255,255,0.08);
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Sora', sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ── Topbar (shared) ── */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    background: rgba(255,255,255,0.025);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(20px);
+}
+.topbar-brand { font-size: 1rem; font-weight: 800; letter-spacing: 0.04em; color: var(--gold); }
+.topbar-sub   { font-size: 0.72rem; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+.topbar-action {
+    background: transparent;
+    border: 1px solid rgba(244,63,94,0.4);
+    color: var(--rose);
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+}
+.topbar-action:hover { background: rgba(244,63,94,0.1); }
+
+/* ── Sidebar layout ── */
+.page-layout { display: flex; min-height: calc(100vh - 57px); }
+
+.sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    background: rgba(255,255,255,0.01);
+}
+.sidebar-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    color: #1e293b;
+    padding: 18px 24px 6px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+}
+.tab-btn {
+    display: block; width: 100%;
+    padding: 13px 24px;
+    background: transparent;
+    border: none; border-left: 3px solid transparent;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; text-align: left;
+    transition: all 0.2s;
+}
+.tab-btn:hover { color: #cbd5e1; background: rgba(255,255,255,0.03); }
+.tab-btn.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-dim); }
+
+.main-content { flex: 1; padding: 36px 40px; overflow-x: auto; }
+
+/* ── Sections ── */
+.section { display: none; }
+.section.active { display: block; }
+
+.section-title { font-size: 1.35rem; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+.section-desc  { font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; }
+
+/* ── Cards ── */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+}
+
+/* ── Form grid ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.07em; color: #94a3b8;
+    text-transform: uppercase; font-family: 'JetBrains Mono', monospace;
+}
+.field input, .field select, .field textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #f1f5f9;
+    font-family: 'Sora', sans-serif;
+    font-size: 0.9rem;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,197,24,0.1);
+}
+.field select { cursor: pointer; }
+.field select option { background: #1e1e2f; }
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+.checkbox-row { display: flex; align-items: center; gap: 10px; }
+.checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
+.checkbox-row span { font-size: 0.88rem; color: #cbd5e1; font-weight: 600; }
+
+/* ── Buttons ── */
+.btn-primary {
+    background: linear-gradient(135deg, #b45309 0%, var(--gold) 100%);
+    color: #0a0f1e;
+    border: none; border-radius: 10px;
+    padding: 12px 24px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 18px rgba(245,197,24,0.2);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,197,24,0.3); }
+.btn-primary.green { background: linear-gradient(135deg, #065f46 0%, var(--emerald) 100%); color: #fff; box-shadow: 0 4px 18px rgba(16,185,129,0.25); }
+
+.btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: #94a3b8;
+    border-radius: 10px; padding: 12px 18px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 600; font-size: 0.88rem;
+    cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: #94a3b8; color: #e2e8f0; }
+
+.form-actions { display: flex; gap: 10px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+thead { background: rgba(245,197,24,0.07); }
+th {
+    padding: 13px 16px; text-align: left;
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.09em; color: var(--gold);
+    text-transform: uppercase; font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: #cbd5e1; vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── Badges ── */
+.badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.72rem; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+}
+.badge-yes     { background: rgba(16,185,129,0.14); color: var(--emerald); }
+.badge-no      { background: rgba(244,63,94,0.12);  color: var(--rose); }
+.badge-pending { background: rgba(245,197,24,0.12); color: var(--gold); }
+.badge-sky     { background: rgba(56,189,248,0.12); color: var(--sky); }
+
+/* ── Table action buttons ── */
+.tbl-btn {
+    padding: 6px 11px; border-radius: 7px; border: none;
+    font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; transition: opacity 0.2s;
+    margin: 0 2px;
+}
+.tbl-btn:hover { opacity: 0.75; }
+.tbl-edit    { background: rgba(56,189,248,0.14); color: var(--sky); }
+.tbl-del     { background: rgba(244,63,94,0.14);  color: var(--rose); }
+.tbl-approve { background: rgba(16,185,129,0.14); color: var(--emerald); }
+
+/* ── Mono util ── */
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 50px 20px; color: #1e293b; }
+.empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+.empty-text { font-size: 0.86rem; }
+
+/* ── Score bar ── */
+.score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.score-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.07); flex: 1; overflow: hidden; min-width: 60px; }
+.score-fill { height: 100%; border-radius: 3px; }
+
+/* ── Divider ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+/* ── Responsive ── */
+@media (max-width: 700px) {
+    .topbar { padding: 14px 18px; }
+    .sidebar { display: none; }
+    .main-content { padding: 22px 18px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full { grid-column: 1; }
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Profile — Prameena</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ── Hero ── */
+        .hero {
+            background: linear-gradient(135deg, rgba(245,197,24,0.05) 0%, rgba(56,189,248,0.03) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 36px 40px;
+            display: flex; align-items: center; gap: 24px;
+        }
+        .avatar {
+            width: 68px; height: 68px; border-radius: 50%;
+            background: linear-gradient(135deg, #0e4a6e, #38bdf8);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; flex-shrink: 0;
+            box-shadow: 0 0 28px rgba(56,189,248,0.25);
+        }
+        .hero h1   { font-size: 1.7rem; font-weight: 800; color: #f8fafc; }
+        .hero-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+        .meta-chip {
+            font-size: 0.73rem; color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 3px 11px; border-radius: 20px;
+        }
+        .meta-chip strong { color: #e2e8f0; }
+
+        /* ── Stats row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 14px;
+            padding: 24px 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px; text-align: center;
+        }
+        .stat-num {
+            font-size: 1.9rem; font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #f8fafc; line-height: 1;
+        }
+        .stat-lbl { font-size: 0.67rem; color: #475569; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 7px; }
+        .gold-num  { color: var(--gold) !important; }
+        .green-num { color: var(--emerald) !important; }
+        .rose-num  { color: var(--rose) !important; }
+        .sky-num   { color: var(--sky) !important; }
+
+        /* ── Tab pills ── */
+        .tab-pills {
+            display: flex; border-bottom: 1px solid var(--border);
+            padding: 0 40px; overflow-x: auto;
+        }
+        .pill {
+            padding: 15px 22px;
+            font-size: 0.84rem; font-weight: 600;
+            color: #475569; cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap; transition: all 0.2s;
+            background: none;
+        }
+        .pill:hover { color: #cbd5e1; }
+        .pill.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+        /* ── Content ── */
+        .tab-body { padding: 30px 40px; }
+        .tab-sec  { display: none; }
+        .tab-sec.active { display: block; }
+
+        /* ── Profile grid ── */
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .pi {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px 18px;
+        }
+        .pi-lbl { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #475569; font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; }
+        .pi-val { font-size: 0.92rem; color: #f1f5f9; font-weight: 600; }
+
+        @media (max-width: 600px) {
+            .hero { padding: 22px 18px; }
+            .stats-row { padding: 18px; }
+            .tab-pills { padding: 0 18px; }
+            .tab-body  { padding: 22px 18px; }
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div>
+        <div class="topbar-brand">🏫 PRAMEENA TUTION CENTER</div>
+        <div class="topbar-sub" id="topbarSub">Loading…</div>
+    </div>
+    <a class="topbar-action" href="index.html" onclick="localStorage.clear()">Logout →</a>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="avatar">🎓</div>
+    <div>
+        <h1 id="heroName">—</h1>
+        <div class="hero-meta">
+            <div class="meta-chip">Class: <strong id="heroClass">—</strong></div>
+            <div class="meta-chip">DOB: <strong id="heroDOB">—</strong></div>
+            <div class="meta-chip">Fees: <strong id="heroFees">—</strong></div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-card"><div class="stat-num gold-num"  id="statAvg">—</div><div class="stat-lbl">Avg Score</div></div>
+    <div class="stat-card"><div class="stat-num green-num" id="statPresent">—</div><div class="stat-lbl">Days Present</div></div>
+    <div class="stat-card"><div class="stat-num rose-num"  id="statAbsent">—</div><div class="stat-lbl">Days Absent</div></div>
+    <div class="stat-card"><div class="stat-num sky-num"   id="statExams">—</div><div class="stat-lbl">Exams Taken</div></div>
+</div>
+
+<!-- Tabs -->
+<div class="tab-pills">
+    <div class="pill active" onclick="switchTab('profile', this)">👤 Profile</div>
+    <div class="pill"        onclick="switchTab('marks', this)">📊 Marks</div>
+    <div class="pill"        onclick="switchTab('attendance', this)">📅 Attendance</div>
+    <div class="pill"        onclick="switchTab('fees', this)">💰 Fees</div>
+</div>
+
+<div class="tab-body">
+
+    <!-- Profile -->
+    <div class="tab-sec active" id="tab-profile">
+        <div class="profile-grid" id="profileGrid">
+            <div class="empty"><div class="empty-icon">⏳</div><div class="empty-text">Loading…</div></div>
+        </div>
+    </div>
+
+    <!-- Marks -->
+    <div class="tab-sec" id="tab-marks">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Exam</th><th>Subject</th><th>Date</th><th>Score</th><th>%</th><th>Grade</th></tr></thead>
+                <tbody id="marksBody">
+                    <tr><td colspan="6"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">No marks yet.</div></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="tab-sec" id="tab-attendance">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Session</th><th>Status</th><th>Remark</th></tr></thead>
+                <tbody id="attBody">
+                    <tr><td colspan="4"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No attendance records yet.</div></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Fees -->
+    <div class="tab-sec" id="tab-fees">
+        <div class="profile-grid" id="feesGrid">
+            <div class="empty"><div class="empty-icon">⏳</div><div class="empty-text">Loading…</div></div>
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { collection, query, where, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+// Auth check
+const sName = localStorage.getItem('loggedInStudentName');
+const sDOB  = localStorage.getItem('loggedInStudentDOB');
+if (!sName || !sDOB) { alert('Unauthorized. Please login first.'); window.location.href = 'student.html'; }
+
+// Tab switch
+window.switchTab = (tab, el) => {
+    document.querySelectorAll('.tab-sec').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    el.classList.add('active');
+};
+
+// ── Student profile ──
+const studentQ = query(collection(db, 'students'), where('name', '==', sName), where('dob', '==', sDOB));
+onSnapshot(studentQ, (snap) => {
+    if (snap.empty) return;
+    const s = snap.docs[0].data();
+
+    document.getElementById('topbarSub').textContent = 'Welcome, ' + s.name;
+    document.getElementById('heroName').textContent  = s.name;
+    document.getElementById('heroClass').textContent = s.className || '—';
+    document.getElementById('heroDOB').textContent   = s.dob || '—';
+    document.getElementById('heroFees').textContent  = s.feesPaid ? '✅ Paid' : '❌ Due';
+
+    document.getElementById('profileGrid').innerHTML = `
+        <div class="pi"><div class="pi-lbl">Full Name</div><div class="pi-val">${s.name}</div></div>
+        <div class="pi"><div class="pi-lbl">Date of Birth</div><div class="pi-val mono">${s.dob || '—'}</div></div>
+        <div class="pi"><div class="pi-lbl">Class / Grade</div><div class="pi-val">${s.className || '—'}</div></div>
+        <div class="pi"><div class="pi-lbl">Parent Phone</div><div class="pi-val mono">${s.phone || '—'}</div></div>
+        <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Address</div><div class="pi-val">${s.address || '—'}</div></div>
+        <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Teacher's Notes</div><div class="pi-val" style="color:#64748b">${s.notes || '—'}</div></div>
+        <div class="pi"><div class="pi-lbl">Profile Created</div><div class="pi-val mono">${new Date(s.createdAt).toLocaleDateString('en-IN')}</div></div>
+    `;
+
+    document.getElementById('feesGrid').innerHTML = `
+        <div class="pi"><div class="pi-lbl">Fee Status</div>
+            <div class="pi-val"><span class="badge ${s.feesPaid ? 'badge-yes' : 'badge-no'}">${s.feesPaid ? '✅ Paid' : '❌ Due'}</span></div>
+        </div>
+        <div class="pi"><div class="pi-lbl">Fee Month</div><div class="pi-val mono">${s.feeMonth || '—'}</div></div>
+    `;
+});
+
+// ── Marks ──
+const marksQ = query(collection(db, 'marks'), where('studentName', '==', sName), orderBy('createdAt', 'desc'));
+onSnapshot(marksQ, (snap) => {
+    const tbody = document.getElementById('marksBody');
+    tbody.innerHTML = '';
+    document.getElementById('statExams').textContent = snap.size || '0';
+
+    if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">No marks yet.</div></div></td></tr>';
+        document.getElementById('statAvg').textContent = '—';
+        return;
+    }
+
+    let totalPct = 0, count = 0;
+    snap.forEach(d => {
+        const m   = d.data();
+        const pct = m.marksTotal ? Math.round((m.marksObtained / m.marksTotal) * 100) : null;
+        if (pct !== null) { totalPct += pct; count++; }
+        const col = pct >= 75 ? '#10b981' : pct >= 50 ? '#f5c518' : '#f43f5e';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><strong style="color:#f8fafc">${m.examName}</strong></td>
+            <td>${m.subject}</td>
+            <td class="mono">${m.examDate || '—'}</td>
+            <td class="mono">${m.marksObtained} / ${m.marksTotal}</td>
+            <td style="min-width:90px">
+                <div class="score-bar-wrap">
+                    <div class="score-bar"><div class="score-fill" style="width:${pct ?? 0}%;background:${col}"></div></div>
+                    <span style="color:${col};font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.78rem">${pct !== null ? pct+'%' : '—'}</span>
+                </div>
+            </td>
+            <td><span class="badge badge-sky">${m.grade || '—'}</span></td>`;
+        tbody.appendChild(tr);
+    });
+    document.getElementById('statAvg').textContent = count ? Math.round(totalPct / count) + '%' : '—';
+});
+
+// ── Attendance ──
+const attQ = query(collection(db, 'attendance'), where('studentName', '==', sName), orderBy('createdAt', 'desc'));
+onSnapshot(attQ, (snap) => {
+    const tbody = document.getElementById('attBody');
+    tbody.innerHTML = '';
+    let present = 0, absent = 0;
+
+    if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="4"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No attendance records yet.</div></div></td></tr>';
+        document.getElementById('statPresent').textContent = '0';
+        document.getElementById('statAbsent').textContent  = '0';
+        return;
+    }
+
+    snap.forEach(d => {
+        const a = d.data();
+        if (a.status === 'Present') present++;
+        if (a.status === 'Absent')  absent++;
+        const bmap = { Present: 'badge-yes', Absent: 'badge-no', Late: 'badge-pending', Leave: 'badge-pending' };
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="mono">${a.date}</td>
+            <td>${a.session || '—'}</td>
+            <td><span class="badge ${bmap[a.status] || ''}">${a.status}</span></td>
+            <td>${a.remark || '—'}</td>`;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('statPresent').textContent = present;
+    document.getElementById('statAbsent').textContent  = absent;
+});
+</script>
+</body>
+</html>

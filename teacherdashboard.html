@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Teacher Dashboard — Prameena</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ── Hero strip ── */
+        .hero-strip {
+            background: linear-gradient(90deg, rgba(245,197,24,0.07) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 40px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .hero-strip h2 { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+        .hero-strip p  { font-size: 0.76rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+        /* ── Score row for marks ── */
+        .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+        /* ── Admin card border ── */
+        .admin-card { border-color: rgba(245,197,24,0.3) !important; }
+
+        /* section header */
+        .sec-head { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div>
+        <div class="topbar-brand">🏫 PRAMEENA TUTION CENTER</div>
+        <div class="topbar-sub">Teacher Dashboard</div>
+    </div>
+    <button class="topbar-action" onclick="logoutUser()">Sign Out →</button>
+</div>
+
+<!-- Layout -->
+<div class="page-layout">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-label">Manage</div>
+        <button class="tab-btn active" onclick="showTab('students', this)">👤 Students</button>
+        <button class="tab-btn"        onclick="showTab('marks', this)">📊 Marks & Exams</button>
+        <button class="tab-btn"        onclick="showTab('attendance', this)">📅 Attendance</button>
+        <div class="sidebar-label">Admin</div>
+        <button class="tab-btn" id="adminTabBtn" style="display:none" onclick="showTab('admin', this)">🛡️ Teacher Requests</button>
+    </nav>
+
+    <!-- Main -->
+    <main class="main-content">
+
+        <!-- ══════════ STUDENTS ══════════ -->
+        <section class="section active" id="tab-students">
+            <div class="sec-head">
+                <div class="section-title">Student Records</div>
+                <div class="section-desc">Add, edit and manage student profiles</div>
+            </div>
+
+            <div class="card">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Full Name *</label>
+                        <input id="studentName" type="text" placeholder="e.g. Priya Sharma">
+                    </div>
+                    <div class="field">
+                        <label>Date of Birth *</label>
+                        <input id="studentDOB" type="date">
+                    </div>
+                    <div class="field">
+                        <label>Class / Grade</label>
+                        <input id="studentClass" type="text" placeholder="e.g. Class 10-A">
+                    </div>
+                    <div class="field">
+                        <label>Parent Phone</label>
+                        <input id="studentPhone" type="tel" placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="field full">
+                        <label>Address</label>
+                        <input id="studentAddress" type="text" placeholder="Street, Area, City">
+                    </div>
+                    <div class="field full">
+                        <label>Teacher Notes</label>
+                        <textarea id="notes" rows="2" placeholder="Remarks, strengths, areas to improve…"></textarea>
+                    </div>
+                    <div class="field">
+                        <label>Fees</label>
+                        <div class="checkbox-row">
+                            <input id="feesPaid" type="checkbox">
+                            <span>Mark as Paid</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Fee Month</label>
+                        <input id="feeMonth" type="month">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" id="addStudentBtn">＋ Save Student</button>
+                    <button class="btn-ghost"   id="cancelStudentBtn" style="display:none" onclick="cancelStudentEdit()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Name</th><th>DOB</th><th>Class</th><th>Phone</th><th>Fees</th><th>Month</th><th>Notes</th><th>Added</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        <tr><td colspan="9"><div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No students yet.</div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ══════════ MARKS ══════════ -->
+        <section class="section" id="tab-marks">
+            <div class="sec-head">
+                <div class="section-title">Marks & Exam Records</div>
+                <div class="section-desc">Enter scores per student per exam</div>
+            </div>
+
+            <div class="card">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Select Student *</label>
+                        <select id="marksStudentSelect"><option value="">— Choose a student —</option></select>
+                    </div>
+                    <div class="field">
+                        <label>Exam Name *</label>
+                        <input id="examName" type="text" placeholder="e.g. Unit Test 1, Half-Yearly">
+                    </div>
+                    <div class="field">
+                        <label>Subject *</label>
+                        <input id="examSubject" type="text" placeholder="e.g. Mathematics">
+                    </div>
+                    <div class="field">
+                        <label>Exam Date</label>
+                        <input id="examDate" type="date">
+                    </div>
+                </div>
+                <hr class="divider">
+                <div class="score-row">
+                    <div class="field">
+                        <label>Marks Obtained</label>
+                        <input id="marksObtained" type="number" min="0" placeholder="75">
+                    </div>
+                    <div class="field">
+                        <label>Total Marks</label>
+                        <input id="marksTotal" type="number" min="1" placeholder="100">
+                    </div>
+                    <div class="field">
+                        <label>Grade / Remark</label>
+                        <input id="marksGrade" type="text" placeholder="A+, Pass, Excellent…">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" id="saveMarksBtn">＋ Save Marks</button>
+                    <button class="btn-ghost"   id="cancelMarksBtn" style="display:none" onclick="cancelMarksEdit()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Student</th><th>Exam</th><th>Subject</th><th>Date</th><th>Score</th><th>%</th><th>Grade</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="marksTableBody">
+                        <tr><td colspan="8"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">No marks records yet.</div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ══════════ ATTENDANCE ══════════ -->
+        <section class="section" id="tab-attendance">
+            <div class="sec-head">
+                <div class="section-title">Attendance Tracker</div>
+                <div class="section-desc">Log daily or session-based attendance</div>
+            </div>
+
+            <div class="card">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Select Student *</label>
+                        <select id="attStudentSelect"><option value="">— Choose a student —</option></select>
+                    </div>
+                    <div class="field">
+                        <label>Date *</label>
+                        <input id="attDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label>Session / Subject</label>
+                        <input id="attSession" type="text" placeholder="e.g. Morning Batch, Maths">
+                    </div>
+                    <div class="field">
+                        <label>Status *</label>
+                        <select id="attStatus">
+                            <option value="Present">✅ Present</option>
+                            <option value="Absent">❌ Absent</option>
+                            <option value="Late">⏰ Late</option>
+                            <option value="Leave">📋 Leave</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label>Remark</label>
+                        <input id="attRemark" type="text" placeholder="Optional note (e.g. sick, family function)">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" id="saveAttBtn">＋ Save Attendance</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Student</th><th>Date</th><th>Session</th><th>Status</th><th>Remark</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="attTableBody">
+                        <tr><td colspan="6"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No attendance records yet.</div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ══════════ ADMIN ══════════ -->
+        <section class="section" id="tab-admin">
+            <div class="sec-head">
+                <div class="section-title" style="color:var(--gold)">🛡️ Master Admin Panel</div>
+                <div class="section-desc">Approve or remove teacher access requests</div>
+            </div>
+            <div class="card admin-card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="teacherTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+import {
+    collection, addDoc, doc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, getDoc
+} from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+let editStudentId = null;
+let editMarksId   = null;
+
+// ── Tab switch ──
+window.showTab = (tab, btn) => {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+};
+
+// ── Auth guard ──
+window.logoutUser = () => auth.signOut().then(() => window.location.href = 'index.html');
+
+onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = 'index.html'; return; }
+    const snap = await getDoc(doc(db, 'teachers', user.uid));
+    if (snap.exists() && snap.data().role === 'Master Admin') {
+        document.getElementById('adminTabBtn').style.display = 'block';
+        loadTeacherRequests();
+    }
+    loadStudents();
+    loadMarks();
+    loadAttendance();
+});
+
+// ════════════ STUDENTS ════════════
+function loadStudents() {
+    const q = query(collection(db, 'students'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+        syncDropdowns(snap);
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = '';
+        if (snap.empty) {
+            tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No students yet.</div></div></td></tr>';
+            return;
+        }
+        snap.forEach(d => {
+            const s = d.data();
+            const safe = encodeURIComponent(JSON.stringify(s));
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong style="color:#f8fafc">${s.name}</strong></td>
+                <td class="mono">${s.dob || '—'}</td>
+                <td>${s.className || '—'}</td>
+                <td class="mono">${s.phone || '—'}</td>
+                <td><span class="badge ${s.feesPaid ? 'badge-yes' : 'badge-no'}">${s.feesPaid ? '✅ Paid' : '❌ Due'}</span></td>
+                <td class="mono">${s.feeMonth || '—'}</td>
+                <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.notes || '—'}</td>
+                <td class="mono">${new Date(s.createdAt).toLocaleDateString('en-IN')}</td>
+                <td>
+                    <button class="tbl-btn tbl-edit" onclick="editStudent('${d.id}','${safe}')">✏️ Edit</button>
+                    <button class="tbl-btn tbl-del"  onclick="deleteStudent('${d.id}')">🗑️</button>
+                </td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+function syncDropdowns(snap) {
+    ['marksStudentSelect','attStudentSelect'].forEach(id => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">— Choose a student —</option>';
+        snap.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.data().name;
+            opt.textContent = d.data().name + ' (' + (d.data().className || '?') + ')';
+            sel.appendChild(opt);
+        });
+        sel.value = cur;
+    });
+}
+
+document.getElementById('addStudentBtn').addEventListener('click', async () => {
+    const name = document.getElementById('studentName').value.trim();
+    const dob  = document.getElementById('studentDOB').value;
+    if (!name || !dob) { alert('Name and Date of Birth are required.'); return; }
+
+    const data = {
+        name, dob,
+        className: document.getElementById('studentClass').value.trim(),
+        phone:     document.getElementById('studentPhone').value.trim(),
+        address:   document.getElementById('studentAddress').value.trim(),
+        feesPaid:  document.getElementById('feesPaid').checked,
+        feeMonth:  document.getElementById('feeMonth').value,
+        notes:     document.getElementById('notes').value.trim()
+    };
+
+    try {
+        if (editStudentId) {
+            await updateDoc(doc(db, 'students', editStudentId), data);
+            cancelStudentEdit();
+        } else {
+            await addDoc(collection(db, 'students'), { ...data, createdAt: new Date().toISOString() });
+            clearStudentForm();
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+});
+
+window.editStudent = (id, jsonStr) => {
+    const s = JSON.parse(decodeURIComponent(jsonStr));
+    document.getElementById('studentName').value    = s.name;
+    document.getElementById('studentDOB').value     = s.dob;
+    document.getElementById('studentClass').value   = s.className || '';
+    document.getElementById('studentPhone').value   = s.phone    || '';
+    document.getElementById('studentAddress').value = s.address  || '';
+    document.getElementById('feesPaid').checked     = s.feesPaid;
+    document.getElementById('feeMonth').value       = s.feeMonth || '';
+    document.getElementById('notes').value          = s.notes    || '';
+    editStudentId = id;
+    const btn = document.getElementById('addStudentBtn');
+    btn.textContent = '🔄 Update Student';
+    btn.classList.add('green');
+    document.getElementById('cancelStudentBtn').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.cancelStudentEdit = () => {
+    editStudentId = null;
+    clearStudentForm();
+    const btn = document.getElementById('addStudentBtn');
+    btn.textContent = '＋ Save Student';
+    btn.classList.remove('green');
+    document.getElementById('cancelStudentBtn').style.display = 'none';
+};
+
+function clearStudentForm() {
+    ['studentName','studentClass','studentPhone','studentAddress','notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('studentDOB').value  = '';
+    document.getElementById('feeMonth').value    = '';
+    document.getElementById('feesPaid').checked  = false;
+}
+
+window.deleteStudent = async (id) => {
+    if (confirm('Permanently delete this student record?'))
+        try { await deleteDoc(doc(db, 'students', id)); } catch(e) { alert(e.message); }
+};
+
+// ════════════ MARKS ════════════
+function loadMarks() {
+    const q = query(collection(db, 'marks'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+        const tbody = document.getElementById('marksTableBody');
+        tbody.innerHTML = '';
+        if (snap.empty) {
+            tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-icon">📝</div><div class="empty-text">No marks records yet.</div></div></td></tr>';
+            return;
+        }
+        snap.forEach(d => {
+            const m   = d.data();
+            const pct = m.marksTotal ? Math.round((m.marksObtained / m.marksTotal) * 100) : '—';
+            const col = pct >= 75 ? '#10b981' : pct >= 50 ? '#f5c518' : '#f43f5e';
+            const safe = encodeURIComponent(JSON.stringify(m));
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong style="color:#f8fafc">${m.studentName}</strong></td>
+                <td>${m.examName}</td>
+                <td>${m.subject}</td>
+                <td class="mono">${m.examDate || '—'}</td>
+                <td class="mono">${m.marksObtained} / ${m.marksTotal}</td>
+                <td style="color:${col};font-weight:700;font-family:'JetBrains Mono',monospace">${pct}${pct !== '—' ? '%' : ''}</td>
+                <td><span class="badge badge-sky">${m.grade || '—'}</span></td>
+                <td>
+                    <button class="tbl-btn tbl-edit" onclick="editMarks('${d.id}','${safe}')">✏️ Edit</button>
+                    <button class="tbl-btn tbl-del"  onclick="deleteMark('${d.id}')">🗑️</button>
+                </td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+document.getElementById('saveMarksBtn').addEventListener('click', async () => {
+    const studentName = document.getElementById('marksStudentSelect').value;
+    const examName    = document.getElementById('examName').value.trim();
+    const subject     = document.getElementById('examSubject').value.trim();
+    if (!studentName || !examName || !subject) { alert('Student, Exam Name, and Subject are required.'); return; }
+
+    const data = {
+        studentName, examName, subject,
+        examDate:      document.getElementById('examDate').value,
+        marksObtained: parseFloat(document.getElementById('marksObtained').value) || 0,
+        marksTotal:    parseFloat(document.getElementById('marksTotal').value)    || 100,
+        grade:         document.getElementById('marksGrade').value.trim()
+    };
+
+    try {
+        if (editMarksId) {
+            await updateDoc(doc(db, 'marks', editMarksId), data);
+            cancelMarksEdit();
+        } else {
+            await addDoc(collection(db, 'marks'), { ...data, createdAt: new Date().toISOString() });
+            clearMarksForm();
+        }
+    } catch(e) { alert('Error: ' + e.message); }
+});
+
+window.editMarks = (id, jsonStr) => {
+    const m = JSON.parse(decodeURIComponent(jsonStr));
+    document.getElementById('marksStudentSelect').value = m.studentName;
+    document.getElementById('examName').value     = m.examName;
+    document.getElementById('examSubject').value  = m.subject;
+    document.getElementById('examDate').value     = m.examDate || '';
+    document.getElementById('marksObtained').value = m.marksObtained;
+    document.getElementById('marksTotal').value   = m.marksTotal;
+    document.getElementById('marksGrade').value   = m.grade || '';
+    editMarksId = id;
+    const btn = document.getElementById('saveMarksBtn');
+    btn.textContent = '🔄 Update Marks';
+    btn.classList.add('green');
+    document.getElementById('cancelMarksBtn').style.display = 'inline-block';
+};
+
+window.cancelMarksEdit = () => {
+    editMarksId = null;
+    clearMarksForm();
+    document.getElementById('saveMarksBtn').textContent = '＋ Save Marks';
+    document.getElementById('saveMarksBtn').classList.remove('green');
+    document.getElementById('cancelMarksBtn').style.display = 'none';
+};
+
+function clearMarksForm() {
+    ['examName','examSubject','examDate','marksObtained','marksTotal','marksGrade'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('marksStudentSelect').value = '';
+}
+
+window.deleteMark = async (id) => {
+    if (confirm('Delete this marks record?'))
+        try { await deleteDoc(doc(db, 'marks', id)); } catch(e) { alert(e.message); }
+};
+
+// ════════════ ATTENDANCE ════════════
+function loadAttendance() {
+    const q = query(collection(db, 'attendance'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+        const tbody = document.getElementById('attTableBody');
+        tbody.innerHTML = '';
+        if (snap.empty) {
+            tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">📅</div><div class="empty-text">No attendance records yet.</div></div></td></tr>';
+            return;
+        }
+        snap.forEach(d => {
+            const a = d.data();
+            const badges = { Present: 'badge-yes', Absent: 'badge-no', Late: 'badge-pending', Leave: 'badge-pending' };
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong style="color:#f8fafc">${a.studentName}</strong></td>
+                <td class="mono">${a.date}</td>
+                <td>${a.session || '—'}</td>
+                <td><span class="badge ${badges[a.status] || ''}">${a.status}</span></td>
+                <td>${a.remark || '—'}</td>
+                <td><button class="tbl-btn tbl-del" onclick="deleteAtt('${d.id}')">🗑️</button></td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+document.getElementById('saveAttBtn').addEventListener('click', async () => {
+    const studentName = document.getElementById('attStudentSelect').value;
+    const date        = document.getElementById('attDate').value;
+    if (!studentName || !date) { alert('Student and Date are required.'); return; }
+
+    try {
+        await addDoc(collection(db, 'attendance'), {
+            studentName, date,
+            session:  document.getElementById('attSession').value.trim(),
+            status:   document.getElementById('attStatus').value,
+            remark:   document.getElementById('attRemark').value.trim(),
+            createdAt: new Date().toISOString()
+        });
+        document.getElementById('attDate').value    = '';
+        document.getElementById('attSession').value = '';
+        document.getElementById('attRemark').value  = '';
+        document.getElementById('attStudentSelect').value = '';
+        document.getElementById('attStatus').value  = 'Present';
+    } catch(e) { alert('Error: ' + e.message); }
+});
+
+window.deleteAtt = async (id) => {
+    if (confirm('Delete this attendance entry?'))
+        try { await deleteDoc(doc(db, 'attendance', id)); } catch(e) { alert(e.message); }
+};
+
+// ════════════ ADMIN ════════════
+function loadTeacherRequests() {
+    const q = query(collection(db, 'teachers'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+        const tbody = document.getElementById('teacherTableBody');
+        tbody.innerHTML = '';
+        snap.forEach(d => {
+            const t = d.data();
+            const isPending = t.status === 'Pending';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${t.email}</td>
+                <td>${t.role}</td>
+                <td><span class="badge ${isPending ? 'badge-pending' : 'badge-yes'}">${t.status}</span></td>
+                <td class="mono">${new Date(t.createdAt).toLocaleDateString('en-IN')}</td>
+                <td>
+                    ${isPending ? `<button class="tbl-btn tbl-approve" onclick="approveTeacher('${d.id}')">✅ Approve</button>` : ''}
+                    ${t.role !== 'Master Admin' ? `<button class="tbl-btn tbl-del" onclick="deleteTeacher('${d.id}')">🗑️ Remove</button>` : '<span style="color:#1e293b;font-size:0.75rem">Protected</span>'}
+                </td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+window.approveTeacher = async (id) => {
+    if (confirm('Approve this teacher?'))
+        try { await updateDoc(doc(db, 'teachers', id), { status: 'Approved' }); } catch(e) { alert(e.message); }
+};
+window.deleteTeacher = async (id) => {
+    if (confirm('Remove this teacher?'))
+        try { await deleteDoc(doc(db, 'teachers', id)); } catch(e) { alert(e.message); }
+};
+</script>
+</body>
+</html>

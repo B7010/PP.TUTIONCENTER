@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Teacher Portal — Prameena</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .login-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border, rgba(255,255,255,0.08));
+            border-radius: 24px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        .login-icon {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #b45309, #f5c518);
+            border-radius: 14px;
+            width: 60px; height: 60px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 30px rgba(245,197,24,0.25);
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #475569;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 28px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 13px 16px;
+            margin-bottom: 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus {
+            border-color: #f5c518;
+            box-shadow: 0 0 0 3px rgba(245,197,24,0.1);
+        }
+        .input-field::placeholder { color: #334155; }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #b45309 0%, #f5c518 100%);
+            color: #0a0f1e;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            box-shadow: 0 6px 20px rgba(245,197,24,0.25);
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(245,197,24,0.35); }
+
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: transparent;
+            border: 1px solid rgba(245,197,24,0.25);
+            color: rgba(245,197,24,0.7);
+            border-radius: 12px;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 0;
+            transition: all 0.2s;
+        }
+        .btn-register:hover { border-color: #f5c518; color: #f5c518; background: rgba(245,197,24,0.05); }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            font-size: 0.8rem;
+            color: #334155;
+            font-family: 'JetBrains Mono', monospace;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <div class="login-icon">👨‍🏫</div>
+    <h2>Teacher Login</h2>
+    <p class="sub">// Secure access to classroom dashboard</p>
+
+    <input id="email"    class="input-field" type="email"    placeholder="Teacher Email">
+    <input id="password" class="input-field" type="password" placeholder="Password">
+
+    <button id="loginBtn"    class="btn-login">🔐 Secure Login</button>
+    <button id="registerBtn" class="btn-register">✉️ Request Access (Register)</button>
+</div>
+
+<a href="index.html" class="back-link">← Back to Portal Selection</a>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
