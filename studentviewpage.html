@@ -178,7 +178,7 @@
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { collection, query, where, onSnapshot, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+import { collection, query, where, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
 // Auth check
 const sId   = localStorage.getItem('loggedInStudentId');
@@ -226,8 +226,8 @@ window.switchTab = (tab, el) => {
     } catch(e) { console.error('Profile load error:', e); }
 })();
 
-// ── Marks — query by studentId ──
-const marksQ = query(collection(db, 'marks'), where('studentId', '==', sId), orderBy('createdAt', 'desc'));
+// ── Marks — query by studentId (no orderBy to avoid composite index requirement) ──
+const marksQ = query(collection(db, 'marks'), where('studentId', '==', sId));
 onSnapshot(marksQ, (snap) => {
     const tbody = document.getElementById('marksBody');
     tbody.innerHTML = '';
@@ -239,8 +239,13 @@ onSnapshot(marksQ, (snap) => {
         return;
     }
 
+    // Sort client-side by createdAt descending
+    const marksDocs = [];
+    snap.forEach(d => marksDocs.push(d));
+    marksDocs.sort((a, b) => (b.data().createdAt || '').localeCompare(a.data().createdAt || ''));
+
     let totalPct = 0, count = 0;
-    snap.forEach(d => {
+    marksDocs.forEach(d => {
         const m   = d.data();
         const pct = m.marksTotal ? Math.round((m.marksObtained / m.marksTotal) * 100) : null;
         if (pct !== null) { totalPct += pct; count++; }
@@ -261,10 +266,13 @@ onSnapshot(marksQ, (snap) => {
         tbody.appendChild(tr);
     });
     document.getElementById('statAvg').textContent = count ? Math.round(totalPct / count) + '%' : '—';
+}, (error) => {
+    console.error('Marks query error:', error);
+    document.getElementById('marksBody').innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Error loading marks. Check console.</div></div></td></tr>';
 });
 
-// ── Attendance — query by studentId ──
-const attQ = query(collection(db, 'attendance'), where('studentId', '==', sId), orderBy('createdAt', 'desc'));
+// ── Attendance — query by studentId (no orderBy to avoid composite index requirement) ──
+const attQ = query(collection(db, 'attendance'), where('studentId', '==', sId));
 onSnapshot(attQ, (snap) => {
     const tbody = document.getElementById('attBody');
     tbody.innerHTML = '';
@@ -277,7 +285,12 @@ onSnapshot(attQ, (snap) => {
         return;
     }
 
-    snap.forEach(d => {
+    // Sort client-side by createdAt descending
+    const attDocs = [];
+    snap.forEach(d => attDocs.push(d));
+    attDocs.sort((a, b) => (b.data().createdAt || '').localeCompare(a.data().createdAt || ''));
+
+    attDocs.forEach(d => {
         const a = d.data();
         if (a.status === 'Present') present++;
         if (a.status === 'Absent')  absent++;
@@ -293,6 +306,9 @@ onSnapshot(attQ, (snap) => {
 
     document.getElementById('statPresent').textContent = present;
     document.getElementById('statAbsent').textContent  = absent;
+}, (error) => {
+    console.error('Attendance query error:', error);
+    document.getElementById('attBody').innerHTML = '<tr><td colspan="4"><div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">Error loading attendance. Check console.</div></div></td></tr>';
 });
 </script>
 </body>
