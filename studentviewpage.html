@@ -178,12 +178,13 @@
 
 <script type="module">
 import { db } from "./firebase-config.js";
-import { collection, query, where, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+import { collection, query, where, onSnapshot, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
 // Auth check
+const sId   = localStorage.getItem('loggedInStudentId');
 const sName = localStorage.getItem('loggedInStudentName');
 const sDOB  = localStorage.getItem('loggedInStudentDOB');
-if (!sName || !sDOB) { alert('Unauthorized. Please login first.'); window.location.href = 'student.html'; }
+if (!sId || !sName || !sDOB) { alert('Unauthorized. Please login first.'); window.location.href = 'student.html'; }
 
 // Tab switch
 window.switchTab = (tab, el) => {
@@ -193,38 +194,40 @@ window.switchTab = (tab, el) => {
     el.classList.add('active');
 };
 
-// ── Student profile ──
-const studentQ = query(collection(db, 'students'), where('name', '==', sName), where('dob', '==', sDOB));
-onSnapshot(studentQ, (snap) => {
-    if (snap.empty) return;
-    const s = snap.docs[0].data();
+// ── Student profile — query by doc ID for guaranteed match ──
+(async () => {
+    try {
+        const snap = await getDoc(doc(db, 'students', sId));
+        if (!snap.exists()) return;
+        const s = snap.data();
 
-    document.getElementById('topbarSub').textContent = 'Welcome, ' + s.name;
-    document.getElementById('heroName').textContent  = s.name;
-    document.getElementById('heroClass').textContent = s.className || '—';
-    document.getElementById('heroDOB').textContent   = s.dob || '—';
-    document.getElementById('heroFees').textContent  = s.feesPaid ? '✅ Paid' : '❌ Due';
+        document.getElementById('topbarSub').textContent = 'Welcome, ' + s.name;
+        document.getElementById('heroName').textContent  = s.name;
+        document.getElementById('heroClass').textContent = s.className || '—';
+        document.getElementById('heroDOB').textContent   = s.dob || '—';
+        document.getElementById('heroFees').textContent  = s.feesPaid ? '✅ Paid' : '❌ Due';
 
-    document.getElementById('profileGrid').innerHTML = `
-        <div class="pi"><div class="pi-lbl">Full Name</div><div class="pi-val">${s.name}</div></div>
-        <div class="pi"><div class="pi-lbl">Date of Birth</div><div class="pi-val mono">${s.dob || '—'}</div></div>
-        <div class="pi"><div class="pi-lbl">Class / Grade</div><div class="pi-val">${s.className || '—'}</div></div>
-        <div class="pi"><div class="pi-lbl">Parent Phone</div><div class="pi-val mono">${s.phone || '—'}</div></div>
-        <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Address</div><div class="pi-val">${s.address || '—'}</div></div>
-        <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Teacher's Notes</div><div class="pi-val" style="color:#64748b">${s.notes || '—'}</div></div>
-        <div class="pi"><div class="pi-lbl">Profile Created</div><div class="pi-val mono">${new Date(s.createdAt).toLocaleDateString('en-IN')}</div></div>
-    `;
+        document.getElementById('profileGrid').innerHTML = `
+            <div class="pi"><div class="pi-lbl">Full Name</div><div class="pi-val">${s.name}</div></div>
+            <div class="pi"><div class="pi-lbl">Date of Birth</div><div class="pi-val mono">${s.dob || '—'}</div></div>
+            <div class="pi"><div class="pi-lbl">Class / Grade</div><div class="pi-val">${s.className || '—'}</div></div>
+            <div class="pi"><div class="pi-lbl">Parent Phone</div><div class="pi-val mono">${s.phone || '—'}</div></div>
+            <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Address</div><div class="pi-val">${s.address || '—'}</div></div>
+            <div class="pi" style="grid-column:1/-1"><div class="pi-lbl">Teacher's Notes</div><div class="pi-val" style="color:#64748b">${s.notes || '—'}</div></div>
+            <div class="pi"><div class="pi-lbl">Profile Created</div><div class="pi-val mono">${new Date(s.createdAt).toLocaleDateString('en-IN')}</div></div>
+        `;
 
-    document.getElementById('feesGrid').innerHTML = `
-        <div class="pi"><div class="pi-lbl">Fee Status</div>
-            <div class="pi-val"><span class="badge ${s.feesPaid ? 'badge-yes' : 'badge-no'}">${s.feesPaid ? '✅ Paid' : '❌ Due'}</span></div>
-        </div>
-        <div class="pi"><div class="pi-lbl">Fee Month</div><div class="pi-val mono">${s.feeMonth || '—'}</div></div>
-    `;
-});
+        document.getElementById('feesGrid').innerHTML = `
+            <div class="pi"><div class="pi-lbl">Fee Status</div>
+                <div class="pi-val"><span class="badge ${s.feesPaid ? 'badge-yes' : 'badge-no'}">${s.feesPaid ? '✅ Paid' : '❌ Due'}</span></div>
+            </div>
+            <div class="pi"><div class="pi-lbl">Fee Month</div><div class="pi-val mono">${s.feeMonth || '—'}</div></div>
+        `;
+    } catch(e) { console.error('Profile load error:', e); }
+})();
 
-// ── Marks ──
-const marksQ = query(collection(db, 'marks'), where('studentName', '==', sName), orderBy('createdAt', 'desc'));
+// ── Marks — query by studentId ──
+const marksQ = query(collection(db, 'marks'), where('studentId', '==', sId), orderBy('createdAt', 'desc'));
 onSnapshot(marksQ, (snap) => {
     const tbody = document.getElementById('marksBody');
     tbody.innerHTML = '';
@@ -260,8 +263,8 @@ onSnapshot(marksQ, (snap) => {
     document.getElementById('statAvg').textContent = count ? Math.round(totalPct / count) + '%' : '—';
 });
 
-// ── Attendance ──
-const attQ = query(collection(db, 'attendance'), where('studentName', '==', sName), orderBy('createdAt', 'desc'));
+// ── Attendance — query by studentId ──
+const attQ = query(collection(db, 'attendance'), where('studentId', '==', sId), orderBy('createdAt', 'desc'));
 onSnapshot(attQ, (snap) => {
     const tbody = document.getElementById('attBody');
     tbody.innerHTML = '';

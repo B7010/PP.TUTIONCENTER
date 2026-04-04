@@ -164,7 +164,10 @@
             if (snap.empty) {
                 alert("❌ No student found with this Name and Date of Birth.\nCheck spelling or contact your teacher.");
             } else {
-                localStorage.setItem("loggedInStudentName", name);
+                const studentDoc = snap.docs[0];
+                // Save BOTH the doc ID (for reliable queries) and display info
+                localStorage.setItem("loggedInStudentId",   studentDoc.id);
+                localStorage.setItem("loggedInStudentName", studentDoc.data().name);
                 localStorage.setItem("loggedInStudentDOB",  dob);
                 window.location.href = "studentviewpage.html";
             }

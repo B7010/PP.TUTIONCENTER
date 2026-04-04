@@ -314,18 +314,25 @@ function loadStudents() {
     });
 }
 
+// Map of studentId -> studentName for use when saving marks/attendance
+const studentMap = {}; // { docId: { name, className } }
+
 function syncDropdowns(snap) {
+    // Rebuild the id->name map
+    snap.forEach(d => { studentMap[d.id] = d.data(); });
+
     ['marksStudentSelect','attStudentSelect'].forEach(id => {
         const sel = document.getElementById(id);
         const cur = sel.value;
         sel.innerHTML = '<option value="">— Choose a student —</option>';
         snap.forEach(d => {
             const opt = document.createElement('option');
-            opt.value = d.data().name;
+            opt.value = d.id;  // ← doc ID, not name
             opt.textContent = d.data().name + ' (' + (d.data().className || '?') + ')';
             sel.appendChild(opt);
         });
-        sel.value = cur;
+        // Restore selection if still valid
+        if (cur && sel.querySelector(`option[value="${cur}"]`)) sel.value = cur;
     });
 }
 
@@ -428,13 +435,15 @@ function loadMarks() {
 }
 
 document.getElementById('saveMarksBtn').addEventListener('click', async () => {
-    const studentName = document.getElementById('marksStudentSelect').value;
-    const examName    = document.getElementById('examName').value.trim();
-    const subject     = document.getElementById('examSubject').value.trim();
-    if (!studentName || !examName || !subject) { alert('Student, Exam Name, and Subject are required.'); return; }
+    const studentId = document.getElementById('marksStudentSelect').value;
+    const examName  = document.getElementById('examName').value.trim();
+    const subject   = document.getElementById('examSubject').value.trim();
+    if (!studentId || !examName || !subject) { alert('Student, Exam Name, and Subject are required.'); return; }
+
+    const studentName = studentMap[studentId]?.name || '';
 
     const data = {
-        studentName, examName, subject,
+        studentId, studentName, examName, subject,
         examDate:      document.getElementById('examDate').value,
         marksObtained: parseFloat(document.getElementById('marksObtained').value) || 0,
         marksTotal:    parseFloat(document.getElementById('marksTotal').value)    || 100,
@@ -454,7 +463,7 @@ document.getElementById('saveMarksBtn').addEventListener('click', async () => {
 
 window.editMarks = (id, jsonStr) => {
     const m = JSON.parse(decodeURIComponent(jsonStr));
-    document.getElementById('marksStudentSelect').value = m.studentName;
+    document.getElementById('marksStudentSelect').value = m.studentId || '';
     document.getElementById('examName').value     = m.examName;
     document.getElementById('examSubject').value  = m.subject;
     document.getElementById('examDate').value     = m.examDate || '';
@@ -513,13 +522,15 @@ function loadAttendance() {
 }
 
 document.getElementById('saveAttBtn').addEventListener('click', async () => {
-    const studentName = document.getElementById('attStudentSelect').value;
-    const date        = document.getElementById('attDate').value;
-    if (!studentName || !date) { alert('Student and Date are required.'); return; }
+    const studentId = document.getElementById('attStudentSelect').value;
+    const date      = document.getElementById('attDate').value;
+    if (!studentId || !date) { alert('Student and Date are required.'); return; }
+
+    const studentName = studentMap[studentId]?.name || '';
 
     try {
         await addDoc(collection(db, 'attendance'), {
-            studentName, date,
+            studentId, studentName, date,
             session:  document.getElementById('attSession').value.trim(),
             status:   document.getElementById('attStatus').value,
             remark:   document.getElementById('attRemark').value.trim(),

@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Teachers collection — only authenticated teachers can read/write
+    match /teachers/{teacherId} {
+      // Anyone can create (needed for registration)
+      allow create: if request.auth != null;
+      // Only the teacher themselves or authenticated users can read
+      allow read: if request.auth != null;
+      // Only authenticated users can update (for approval flow)
+      allow update: if request.auth != null;
+      // Only authenticated users can delete
+      allow delete: if request.auth != null;
+    }
+
+    // Students collection — teachers (auth) write, anyone can read (for student login)
+    match /students/{studentId} {
+      allow read: if true;           // Students read their own profile (no auth)
+      allow write: if request.auth != null; // Only teachers can write
+    }
+
+    // Marks collection — teachers write, anyone can read (student views their own)
+    match /marks/{markId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Attendance collection — teachers write, anyone can read
+    match /attendance/{attId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
